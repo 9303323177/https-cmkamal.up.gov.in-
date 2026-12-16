@@ -305,6 +305,9 @@ def dispatch_notifications(
         os.getenv("ALERT_EMAIL_TO", "").strip()
         or str(notif_cfg.get("email_address", "")).strip()
     )
+    smtp_configured = bool(os.getenv("SMTP_USER", "").strip() and os.getenv("SMTP_PASSWORD", "").strip())
+    email_should_send = bool((notif_cfg.get("email_enabled", False) or smtp_configured) and recipient_email)
+    telegram_should_send = bool((notif_cfg.get("telegram_enabled", False) or (telegram_token and os.getenv("TELEGRAM_CHAT_ID", "").strip())) and telegram_token and telegram_chat_id)
 
     for idx, alert in enumerate(alerts):
         attempted: list[str] = []
@@ -326,7 +329,7 @@ def dispatch_notifications(
             elif push_errs:
                 errors["browser_push"] = "; ".join(push_errs)
 
-        if notif_cfg.get("email_enabled", False) and recipient_email:
+        if email_should_send:
             attempted.append("email")
             ok, err = send_email_alert(
                 recipient_email=recipient_email,
@@ -341,7 +344,7 @@ def dispatch_notifications(
             elif err:
                 errors["email"] = err
 
-        if notif_cfg.get("telegram_enabled", False) and telegram_token and telegram_chat_id:
+        if telegram_should_send:
             attempted.append("telegram")
             ok, err = send_telegram_alert(
                 bot_token=telegram_token,
