@@ -1,6 +1,6 @@
 {
   "portal_url": "https://cmkamal.up.gov.in/",
-  "monitoring_enabled": true,
+  "monitoring_enabled": false,
   "check_interval_minutes": 10,
   "slow_threshold_ms": 4000,
   "request_timeout_seconds": 15,
