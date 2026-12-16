@@ -1,0 +1,23 @@
+{
+  "portal_url": "https://cmkamal.up.gov.in/",
+  "monitoring_enabled": true,
+  "check_interval_minutes": 10,
+  "slow_threshold_ms": 4000,
+  "request_timeout_seconds": 15,
+  "history_retention_days": 30,
+  "notifications": {
+    "browser_push_enabled": true,
+    "email_enabled": false,
+    "telegram_enabled": false,
+    "email_address": "",
+    "telegram_chat_id": "",
+    "events": {
+      "website_accessible": true,
+      "registration_opened": true,
+      "application_form_accessible": true,
+      "website_crashed": true,
+      "status_page_available": true
+    }
+  },
+  "updated_at": "2026-12-16T10:30:00+00:00"
+}

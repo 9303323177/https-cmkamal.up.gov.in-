@@ -1,0 +1,14 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build output
+dist/
+
+# Local runtime & private push subscriptions (never commit device push keys)
+.local_data/
+.env
+.env.local
