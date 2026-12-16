@@ -8,6 +8,12 @@ import os
 from typing import Any
 from urllib.parse import urlparse
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 from monitor.models import ist_now_formatted, utc_now_iso
 from monitor.notifier import dispatch_notifications
 from monitor.run_check import execute_monitoring_cycle

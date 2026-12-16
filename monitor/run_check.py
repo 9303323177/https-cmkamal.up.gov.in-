@@ -9,6 +9,12 @@ import sys
 import time
 from typing import Any
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 from monitor.models import PORTAL_BASE_URL, MonitoringCheckRecord, PageCheckResult, ist_now_formatted, utc_now_iso
 from monitor.navigator import run_portal_inspection
 from monitor.notifier import detect_notification_events, dispatch_notifications
