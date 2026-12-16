@@ -10,6 +10,7 @@ from typing import Any
 from urllib.parse import urljoin, urlparse
 
 import requests
+import urllib3.util.connection as urllib3_conn
 
 from monitor.classifier import (
     APPLY_BUTTON_KEYWORDS,
@@ -182,7 +183,10 @@ def fetch_and_evaluate_page(
     """Fetch a single public page and evaluate HTTP codes, CloudFront, overload, and readiness."""
     started = time.perf_counter()
     connect_timeout = min(8, timeout_seconds)
+    prev_gai_family = urllib3_conn.allowed_gai_family
     try:
+        # Prefer IPv4 when resolving government CDN/origin hosts to avoid dead IPv6 timeouts
+        urllib3_conn.allowed_gai_family = lambda: socket.AF_INET
         resp = session.get(
             url,
             timeout=(connect_timeout, timeout_seconds),
@@ -305,6 +309,8 @@ def fetch_and_evaluate_page(
             ),
             "",
         )
+    finally:
+        urllib3_conn.allowed_gai_family = prev_gai_family
 
 
 def run_portal_inspection(

@@ -48,7 +48,10 @@ REGISTRATION_KEYWORDS = (
     "sign up",
     "पंजीकरण",
     "नया पंजीकरण",
+    "ऑनलाइन पंजीकरण",
     "रजिस्ट्रेशन",
+    "aavedan",
+    "step1",
 )
 
 APPLY_BUTTON_KEYWORDS = (
@@ -60,6 +63,10 @@ APPLY_BUTTON_KEYWORDS = (
     "start application",
     "new application",
     "आवेदन करें",
+    "अभी आवेदन करें",
+    "आवेदन शुरू करें",
+    "स्वयं आवेदन करना है",
+    "स्वयं आवेदन",
     "ऑनलाइन आवेदन",
     "नया आवेदन",
 )
@@ -139,14 +146,18 @@ def analyze_html_signals(html_text: str, title: str | None = None) -> dict[str, 
     has_apply_cta = any(kw in combined for kw in APPLY_BUTTON_KEYWORDS)
     has_status_ref = any(kw in combined for kw in STATUS_PAGE_KEYWORDS)
 
-    # Detect actual interactive form elements (excluding bare search/newsletter widgets)
+    # Detect actual interactive form elements (excluding ASP.NET hidden __VIEWSTATE and search-only bars)
     form_matches = re.findall(r"<form\b[^>]*>(.*?)</form>", html_text or "", flags=re.IGNORECASE | re.DOTALL)
     interactive_inputs = 0
     for form_body in form_matches:
-        inputs = re.findall(r"<(?:input|select|textarea)\b", form_body, flags=re.IGNORECASE)
-        # Filter out search-only forms
-        if len(inputs) >= 2 or (len(inputs) == 1 and "search" not in form_body.lower()):
-            interactive_inputs += len(inputs)
+        inputs = re.findall(r"<(?:input|select|textarea)\b[^>]*>", form_body, flags=re.IGNORECASE)
+        visible_inputs = [
+            inp for inp in inputs if not re.search(r'\btype\s*=\s*["\']?hidden\b', inp, flags=re.IGNORECASE)
+        ]
+        if len(visible_inputs) >= 2 or (
+            len(visible_inputs) == 1 and "search" not in form_body.lower()
+        ):
+            interactive_inputs += len(visible_inputs)
 
     # Also detect standalone action buttons/links even before login
     button_matches = re.findall(
